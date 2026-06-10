@@ -1,121 +1,54 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
-import './App.css'
+import { useDispatch, useSelector } from "react-redux"
+import { addUser, deleteUser, editUser } from './reducer/counterSlice'
+import { useState } from "react"
 
-function App() {
-  const [count, setCount] = useState(0)
+
+const App = () => {
+  const { data } = useSelector((store) => store.todo)
+  const dispatch = useDispatch()
+
+  const [user, setUser] = useState({})
+  const [open, setOpen] = useState(false)
+
+  function edit(e) {
+    e.preventDefault()
+    dispatch(editUser({ id: user.id, name: e.target.name.value, job: e.target.job.value }))
+    setOpen(false)
+  }
+
+  function add(e) {
+    e.preventDefault()
+    dispatch(addUser({ id: Date.now(), name: e.target.name.value, job: e.target.job.value }))
+  }
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <div>
+      <dialog open={open} onClose={() => setOpen(false)}>
+        <form onSubmit={(e) => edit(e)}>
+          <input type="text" name="name" defaultValue={user.name} />
+          <input type="text" name="job" defaultValue={user.job} />
+          <button type="submit">Save</button>
+          <button type="button" onClick={() => setOpen(false)}>Cancel</button>
+        </form>
+      </dialog>
 
-      <div className="ticks"></div>
+      <form onSubmit={(e) => add(e)}>
+        <input type="text" name="name" />
+        <input type="text" name="job" />
+        <button type="submit">+</button>
+      </form>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
+      {data.map((el) => {
+        return <div key={el.id}>
+          <h1>{el.name}</h1>
+          <h3>{el.job}</h3>
+          <div>
+            <button onClick={() => dispatch(deleteUser(el.id))}>Delete</button>
+            <button onClick={() => (setUser(el), setOpen(true))}>Edit</button>
+          </div>
         </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+      })}
+    </div>
   )
 }
 
